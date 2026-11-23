@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Price Lookup Prototype</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), 
+                        url('abundance-healthy-food-choices-supermarket-aisle-generated-by-ai.jpg') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 115px; /* Space for the sticky top budget bar */
+            padding-bottom: 30px;
+        }
+
+        /* STICKY "HARD STOP" BUDGET BAR */
+        .budget-bar-wrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(18, 22, 28, 0.96);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            padding: 12px 20px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .budget-inner {
+            max-width: 520px;
+            margin: 0 auto;
+        }
+        .budget-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .budget-input-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #d0d7de;
+        }
+        .budget-input-group input {
+            width: 95px;
+            padding: 5px 8px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 6px;
+            border: 1px solid #555;
+            background: #ffffff;
+            color: #111;
+        }
+        .remaining-display {
+            text-align: right;
+        }
+        .remaining-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #adb5bd;
+            display: block;
+        }
+        .remaining-amount {
+            font-size: 20px;
+            font-weight: 800;
+            color: #4ade80; /* Green by default */
+        }
+        .remaining-amount.warning {
+            color: #facc15; /* Yellow at 80%+ */
+        }
+        .remaining-amount.danger {
+            color: #f87171; /* Red at 100%+ */
+        }
+
+        /* Progress Track & Fill */
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: #28a745; /* Green */
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+        .progress-fill.warning {
+            background-color: #ffc107; /* Yellow (80% - 99%) */
+        }
+        .progress-fill.danger {
+            background-color: #dc3545; /* Red (100%+) */
+        }
+        .budget-subtext {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #cbd5e1;
+            margin-top: 5px;
+        }
+        .hard-stop-alert {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        /* MAIN CARD CONTAINER */
+        .card {
+            position: relative;
+            overflow: visible;
+            padding: 28px 24px;
+            border-radius: 16px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+            width: 420px;
+            max-width: 92%;
+            text-align: center;
+            color: #ffffff;
+            z-index: 1;
+            margin: auto;
+        }
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            background: linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.62)), 
+                        url('pexels-photo-5498233.avif') no-repeat center center;
+            background-size: cover;
+            filter: blur(3px);
+            z-index: -1;
+        }
+        h3 {
+            margin-top: 0;
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+        }
+        p.subtitle {
+            color: #f0f0f0;
+            font-size: 14px;
+            margin-bottom: 22px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Store Logo Buttons */
+        .store-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .store-btn {
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            padding: 8px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 85px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+        .store-btn:hover {
+            border-color: #007bff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+        }
+        .store-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .puregold-btn {
+            background-color: #033315;
+            border-color: #033315;
+            padding: 4px;
+        }
+        .puregold-btn img {
+            transform: scale(0.92);
+        }
+        .gaisano-btn {
+            background-color: #ffffff;
+            padding: 6px;
+        }
+        .savemore-btn {
+            background-color: #ffe600;
+            border-color: #ffe600;
+            padding: 0;
+        }
+        .savemore-btn img {
+            transform: scale(1.12);
+        }
+
+        /* Search Screen Styling */
+        .hidden {
+            display: none !important;
+        }
+        .search-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+        .store-badge {
+            background: rgba(255, 255, 255, 0.92);
+            color: #0056b3;
+            font-weight: bold;
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+        .back-btn {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 6px;
+            padding: 5px 10px;
+            color: #ffffff;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .back-btn:hover {
+            background: rgba(0, 0, 0, 0.75);
+        }
+        .search-container {
+            position: relative;
+            width: 100%;
+            text-align: left;
+        }
+        .search-container input {
+            width: 100%;
+            padding: 13px 16px;
+            font-size: 15px;
+            border: 2px solid #ffffff;
+            border-radius: 8px;
+            outline: none;
+            background: rgba(255, 255, 255, 0.96);
+            color: #222;
+        }
+        .search-container input:focus {
+            border-color: #007bff;
+        }
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 20;
+            display: none;
+        }
+        .dropdown-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+        .dropdown-item:hover {
+            background-color: #f0f4ff;
+        }
+        .item-name {
+            font-weight: bold;
+            color: #222;
+        }
+        .item-details {
+            font-size: 13px;
+            color: #555;
+            margin-top: 2px;
+        }
+
+        /* Quick Chips */
+        .quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .chip {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            color: #fff;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        .chip:hover {
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        /* Selected Result Card */
+        .result-card {
+            background: rgba(255, 255, 255, 0.96);
+            color: #222;
+            border-radius: 10px;
+            padding: 14px 16px;
+            margin-top: 14px;
+            text-align: left;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .result-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .result-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0b6e31;
+            margin: 4px 0;
+        }
+        .result-meta {
+            font-size: 12px;
+            color: #666;
+        }
+        .add-basket-btn {
+            background: #28a745;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 14px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .add-basket-btn:hover {
+            background: #218838;
+        }
+
+        /* Basket Summary List */
+        .basket-section {
+            margin-top: 16px;
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: left;
+        }
+        .basket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #f8f9fa;
+        }
+        .clear-basket-btn {
+            background: none;
+            border: none;
+            color: #ff8787;
+            font-size: 11px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .basket-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 130px;
+            overflow-y: auto;
+        }
+        .basket-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .basket-item:last-child {
+            border-bottom: none;
+        }
+        .remove-item-btn {
+            background: rgba(220, 53, 69, 0.8);
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 11px;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+
+        /* Crowdsourced Log Price Button & Form */
+        .log-btn {
+            margin-top: 14px;
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .log-btn:hover {
+            background: #0056b3;
+        }
+        .log-form {
+            margin-top: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 12px;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            text-align: left;
+        }
+        .log-form input {
+            padding: 9px 12px;
+            font-size: 14px;
+            border-radius: 6px;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STICKY "HARD STOP" BUDGET BAR -->
+    <div class="budget-bar-wrapper">
+        <div class="budget-inner">
+            <div class="budget-top-row">
+                <div class="budget-input-group">
+                    <label for="maxBudgetInput"><strong>Max Budget: ₱</strong></label>
+                    <input type="number" id="maxBudgetInput" value="500" min="1" step="10" oninput="updateBudgetUI()">
+                </div>
+                <div class="remaining-display">
+                    <span class="remaining-label">Remaining Budget</span>
+                    <span class="remaining-amount" id="remainingBudgetText">₱500.00</span>
+                </div>
+            </div>
+            
+            <div class="progress-track">
+                <div class="progress-fill" id="budgetProgressFill"></div>
+            </div>
+
+            <div class="budget-subtext">
+                <span id="spentSummaryText">Spent: ₱0.00 (0%)</span>
+                <span id="budgetStatusLabel">Safe Zone</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 1: Select Store -->
+    <div id="storeScreen" class="card">
+        <h3>🛒 Where are you shopping?</h3>
+        <p class="subtitle">Tap a store logo to check student-logged prices</p>
+        
+        <div class="store-grid">
+            <button class="store-btn puregold-btn" onclick="selectStore('Puregold')">
+                <img src="puregold.jpg" alt="Puregold">
+            </button>
+            <button class="store-btn gaisano-btn" onclick="selectStore('Gaisano')">
+                <img src="gaisano.jpg" alt="Gaisano">
+            </button>
+            <button class="store-btn savemore-btn" onclick="selectStore('Savemore Market')">
+                <img src="savemore.jpg" alt="Savemore Market">
+            </button>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: Search Item -->
+    <div id="searchScreen" class="card hidden">
+        <div class="search-header">
+            <span class="store-badge" id="selectedStoreLabel">Store</span>
+            <button class="back-btn" onclick="goBack()">← Change Store</button>
+        </div>
+        
+        <h3 style="text-align: left; margin-bottom: 10px;">🔍 Crowdsourced Price Lookup</h3>
+        
+        <div class="search-container">
+            <input type="text" id="searchBox" placeholder="Type or tap to see items..." autocomplete="off">
+            <div id="dropdown" class="dropdown"></div>
+        </div>
+
+        <!-- Quick-tap sample searches -->
+        <div class="quick-chips"></div>
+
+        <!-- Selected Item Price Card -->
+        <div id="resultCard" class="result-card hidden">
+            <div class="result-top">
+                <div>
+                    <div style="font-weight: bold; font-size: 15px;" id="resItemName">Item Name</div>
+                    <div class="result-price" id="resItemPrice">₱0.00</div>
+                </div>
+                <button class="add-basket-btn" id="addToBasketBtn">+ Add to Basket</button>
+            </div>
+            <div class="result-meta" id="resItemMeta">Logged by a student</div>
+        </div>
+
+        <!-- Running Basket List -->
+        <div id="basketSection" class="basket-section hidden">
+            <div class="basket-header">
+                <span>🧺 My Grocery Basket (<span id="basketCount">0</span>)</span>
+                <button class="clear-basket-btn" onclick="clearBasket()">Clear All</button>
+            </div>
+            <ul class="basket-list" id="basketList"></ul>
+        </div>
+
+        <!-- Crowdsourcing Action -->
+        <button class="log-btn" onclick="toggleLogForm()">+ Found a missing price tag? Log Price</button>
+
+        <div id="logForm" class="log-form hidden">
+            <input type="text" id="newItemName" placeholder="Item name (e.g., Century Tuna 155g)">
+            <input type="number" id="newItemPrice" placeholder="Price in ₱ (e.g., 34.50)" step="0.01">
+            <button class="log-btn" style="margin-top: 4px; background: #28a745;" onclick="submitNewPrice()">Save Price to Store</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
