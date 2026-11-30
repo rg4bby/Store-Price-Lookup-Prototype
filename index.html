@@ -3,119 +3,251 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Price Lookup Prototype</title>
+    <title>PriceWise — Student Price Lookup</title>
     <style>
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
         body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), 
-                        url('abundance-healthy-food-choices-supermarket-aisle-generated-by-ai.jpg') no-repeat center center fixed;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: #081822 url('background.jpg') no-repeat center center fixed;
             background-size: cover;
             display: flex;
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
             margin: 0;
-            padding-top: 115px; /* Space for the sticky top budget bar */
+            padding-top: 120px;
             padding-bottom: 30px;
         }
 
-        /* STICKY "HARD STOP" BUDGET BAR */
+        /* PRICEWISE HORIZONTAL BUDGET BAR */
         .budget-bar-wrapper {
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            background: rgba(18, 22, 28, 0.96);
-            backdrop-filter: blur(8px);
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 95%;
+            max-width: 980px;
+            background: linear-gradient(135deg, #0d192b 0%, #162438 100%);
             color: #ffffff;
-            padding: 12px 20px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+            padding: 14px 22px;
+            border-radius: 16px;
+            box-shadow: 0 10px 28px rgba(10, 20, 35, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             z-index: 1000;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
         }
         .budget-inner {
-            max-width: 520px;
-            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
         }
-        .budget-top-row {
+
+        /* Left: Brand Section */
+        .pw-brand-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-right: 20px;
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            flex-shrink: 0;
+        }
+        .pw-brand-logo {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+        }
+        .pw-brand-title {
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.3px;
+        }
+        .pw-brand-navy {
+            color: #4f83cc;
+        }
+        .pw-brand-green {
+            color: #22c55e;
+        }
+        .pw-brand-sub {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+
+        /* Center: Max Budget Input + Progress Bar */
+        .budget-center-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 240px;
+        }
+        .budget-controls-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
-            margin-bottom: 8px;
         }
         .budget-input-group {
             display: flex;
             align-items: center;
-            gap: 6px;
-            font-size: 13px;
-            color: #d0d7de;
-        }
-        .budget-input-group input {
-            width: 95px;
-            padding: 5px 8px;
+            gap: 8px;
             font-size: 14px;
+            color: #f8fafc;
+        }
+        .budget-input-pill {
+            display: inline-flex;
+            align-items: center;
+            background: #1a293d;
+            border: 1px solid rgba(34, 197, 94, 0.45);
+            border-radius: 8px;
+            padding: 3px 6px 3px 10px;
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.12);
+        }
+        .budget-input-pill span {
+            color: #94a3b8;
             font-weight: bold;
-            border-radius: 6px;
-            border: 1px solid #555;
-            background: #ffffff;
-            color: #111;
+            margin-right: 4px;
         }
-        .remaining-display {
-            text-align: right;
+        .budget-input-pill input {
+            width: 68px;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            outline: none;
         }
-        .remaining-label {
+        .step-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #cbd5e1;
+            width: 22px;
+            height: 22px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            line-height: 1;
+            margin-left: 3px;
+        }
+        .step-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+        }
+
+        /* Safe Zone Pill */
+        #budgetStatusLabel {
+            background: rgba(34, 197, 94, 0.16);
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            color: #4ade80;
+            padding: 4px 12px;
+            border-radius: 999px;
             font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #adb5bd;
-            display: block;
+            font-weight: 700;
+            white-space: nowrap;
         }
-        .remaining-amount {
-            font-size: 20px;
-            font-weight: 800;
-            color: #4ade80; /* Green by default */
-        }
-        .remaining-amount.warning {
-            color: #facc15; /* Yellow at 80%+ */
-        }
-        .remaining-amount.danger {
-            color: #f87171; /* Red at 100%+ */
+        .hard-stop-alert {
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: rgba(239, 68, 68, 0.5) !important;
+            color: #fca5a5 !important;
         }
 
         /* Progress Track & Fill */
         .progress-track {
             width: 100%;
-            height: 10px;
-            background: rgba(255, 255, 255, 0.18);
+            height: 9px;
+            background: rgba(255, 255, 255, 0.12);
             border-radius: 999px;
             overflow: hidden;
         }
         .progress-fill {
             height: 100%;
             width: 0%;
-            background-color: #28a745; /* Green */
-            transition: width 0.3s ease, background-color 0.3s ease;
+            background: linear-gradient(90deg, #16a34a, #22c55e);
+            border-radius: 999px;
+            transition: width 0.3s ease, background 0.3s ease;
         }
         .progress-fill.warning {
-            background-color: #ffc107; /* Yellow (80% - 99%) */
+            background: linear-gradient(90deg, #eab308, #facc15);
         }
         .progress-fill.danger {
-            background-color: #dc3545; /* Red (100%+) */
+            background: linear-gradient(90deg, #dc2626, #ef4444);
         }
         .budget-subtext {
-            display: flex;
-            justify-content: space-between;
-            font-size: 11px;
+            font-size: 12px;
             color: #cbd5e1;
-            margin-top: 5px;
         }
-        .hard-stop-alert {
-            color: #ff6b6b;
-            font-weight: bold;
+
+        /* Right: Remaining Budget Card + Circular Ring */
+        .remaining-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 10px 16px;
+            flex-shrink: 0;
+        }
+        .remaining-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: #94a3b8;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .remaining-amount {
+            font-size: 22px;
+            font-weight: 800;
+            color: #22c55e;
+        }
+        .remaining-amount.warning {
+            color: #facc15;
+        }
+        .remaining-amount.danger {
+            color: #f87171;
+        }
+
+        /* Circular Gauge Ring */
+        .budget-ring {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: conic-gradient(#22c55e 360deg, rgba(255, 255, 255, 0.14) 0deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+        }
+        .budget-ring::after {
+            content: "";
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #132134;
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding-top: 195px;
+            }
+            .budget-inner {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+            .pw-brand-section {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+                padding-right: 0;
+                padding-bottom: 8px;
+            }
+            .remaining-card {
+                justify-content: space-between;
+            }
         }
 
         /* MAIN CARD CONTAINER */
@@ -137,7 +269,7 @@
             position: absolute;
             inset: 0;
             border-radius: 16px;
-            background: linear-gradient(rgba(0, 0, 0, 0.48), rgba(0, 0, 0, 0.62)), 
+            background: linear-gradient(rgba(15, 28, 46, 0.68), rgba(15, 28, 46, 0.82)),
                         url('pexels-photo-5498233.avif') no-repeat center center;
             background-size: cover;
             filter: blur(3px);
@@ -175,7 +307,7 @@
             transition: all 0.2s ease;
         }
         .store-btn:hover {
-            border-color: #007bff;
+            border-color: #22c55e;
             transform: translateY(-2px);
             box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
         }
@@ -185,7 +317,6 @@
             object-fit: contain;
             display: block;
         }
-
         .puregold-btn {
             background-color: #033315;
             border-color: #033315;
@@ -254,7 +385,7 @@
             color: #222;
         }
         .search-container input:focus {
-            border-color: #007bff;
+            border-color: #22c55e;
         }
         .dropdown {
             position: absolute;
@@ -328,15 +459,46 @@
         .result-price {
             font-size: 24px;
             font-weight: bold;
-            color: #0b6e31;
+            color: #16a34a;
             margin: 4px 0;
         }
         .result-meta {
             font-size: 12px;
             color: #666;
         }
+        .qty-control {
+            display: inline-flex;
+            align-items: center;
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-right: 6px;
+        }
+        .qty-btn {
+            background: #e2e8f0;
+            border: none;
+            color: #1e293b;
+            width: 24px;
+            height: 26px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .qty-btn:hover {
+            background: #cbd5e1;
+        }
+        .qty-input {
+            width: 38px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            font-weight: bold;
+            font-size: 13px;
+            color: #0f172a;
+            outline: none;
+        }
         .add-basket-btn {
-            background: #28a745;
+            background: #16a34a;
             color: #fff;
             border: none;
             border-radius: 8px;
@@ -346,7 +508,7 @@
             cursor: pointer;
         }
         .add-basket-btn:hover {
-            background: #218838;
+            background: #15803d;
         }
 
         /* Basket Summary List */
@@ -392,6 +554,35 @@
         .basket-item:last-child {
             border-bottom: none;
         }
+        .basket-qty-control {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 5px;
+            margin: 0 6px;
+        }
+        .basket-qty-btn {
+            background: transparent;
+            border: none;
+            color: #fff;
+            width: 20px;
+            height: 22px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .basket-qty-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .basket-qty-input {
+            width: 32px;
+            text-align: center;
+            border: none;
+            background: transparent;
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            outline: none;
+        }
         .remove-item-btn {
             background: rgba(220, 53, 69, 0.8);
             color: #fff;
@@ -408,7 +599,7 @@
             margin-top: 14px;
             width: 100%;
             padding: 10px;
-            background: #007bff;
+            background: #1e3a8a;
             color: #fff;
             border: none;
             border-radius: 8px;
@@ -416,7 +607,7 @@
             cursor: pointer;
         }
         .log-btn:hover {
-            background: #0056b3;
+            background: #1d4ed8;
         }
         .log-form {
             margin-top: 12px;
@@ -438,27 +629,54 @@
 </head>
 <body>
 
-    <!-- STICKY "HARD STOP" BUDGET BAR -->
+    <!-- PRICEWISE HORIZONTAL BUDGET BAR -->
     <div class="budget-bar-wrapper">
         <div class="budget-inner">
-            <div class="budget-top-row">
-                <div class="budget-input-group">
-                    <label for="maxBudgetInput"><strong>Max Budget: ₱</strong></label>
-                    <input type="number" id="maxBudgetInput" value="500" min="1" step="10" oninput="updateBudgetUI()">
+            <div class="pw-brand-section">
+                <svg class="pw-brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M32 10L6 22L32 34L58 22L32 10Z" fill="#2b579a"/>
+                    <path d="M16 27V38C16 38 23 43 32 43C41 43 48 38 48 38V27L32 34.5L16 27Z" fill="#2b579a"/>
+                    <rect x="52" y="23" width="3" height="14" fill="#2b579a"/>
+                    <path d="M24 27L32 21L40 27V50H24V27Z" fill="#1ea362"/>
+                    <circle cx="32" cy="28" r="2.5" fill="#0d192b"/>
+                </svg>
+                <div>
+                    <div class="pw-brand-title">
+                        <span class="pw-brand-navy">Price</span><span class="pw-brand-green">Wise</span>
+                    </div>
+                    <div class="pw-brand-sub">Student Budget Tracker</div>
                 </div>
-                <div class="remaining-display">
+            </div>
+
+            <div class="budget-center-section">
+                <div class="budget-controls-row">
+                    <div class="budget-input-group">
+                        <label for="maxBudgetInput"><strong>Max Budget: ₱</strong></label>
+                        <div class="budget-input-pill">
+                            <span>₱</span>
+                            <input type="number" id="maxBudgetInput" value="500" min="0" step="10" oninput="updateBudgetUI()">
+                            <button type="button" class="step-btn" onclick="adjustBudget(-50)">−</button>
+                            <button type="button" class="step-btn" onclick="adjustBudget(50)">+</button>
+                        </div>
+                    </div>
+                    <span id="budgetStatusLabel">✓ Safe Zone</span>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="budgetProgressFill"></div>
+                </div>
+
+                <div class="budget-subtext">
+                    <span id="spentSummaryText">Spent: ₱0.00 (0%)</span>
+                </div>
+            </div>
+
+            <div class="remaining-card">
+                <div>
                     <span class="remaining-label">Remaining Budget</span>
                     <span class="remaining-amount" id="remainingBudgetText">₱500.00</span>
                 </div>
-            </div>
-            
-            <div class="progress-track">
-                <div class="progress-fill" id="budgetProgressFill"></div>
-            </div>
-
-            <div class="budget-subtext">
-                <span id="spentSummaryText">Spent: ₱0.00 (0%)</span>
-                <span id="budgetStatusLabel">Safe Zone</span>
+                <div class="budget-ring" id="budgetRing"></div>
             </div>
         </div>
     </div>
@@ -469,13 +687,13 @@
         <p class="subtitle">Tap a store logo to check student-logged prices</p>
         
         <div class="store-grid">
-            <button class="store-btn puregold-btn" onclick="selectStore('Puregold')">
+            <button type="button" class="store-btn puregold-btn" onclick="selectStore('Puregold')">
                 <img src="puregold.jpg" alt="Puregold">
             </button>
-            <button class="store-btn gaisano-btn" onclick="selectStore('Gaisano')">
+            <button type="button" class="store-btn gaisano-btn" onclick="selectStore('Gaisano')">
                 <img src="gaisano.jpg" alt="Gaisano">
             </button>
-            <button class="store-btn savemore-btn" onclick="selectStore('Savemore Market')">
+            <button type="button" class="store-btn savemore-btn" onclick="selectStore('Savemore Market')">
                 <img src="savemore.jpg" alt="Savemore Market">
             </button>
         </div>
@@ -485,7 +703,7 @@
     <div id="searchScreen" class="card hidden">
         <div class="search-header">
             <span class="store-badge" id="selectedStoreLabel">Store</span>
-            <button class="back-btn" onclick="goBack()">← Change Store</button>
+            <button type="button" class="back-btn" onclick="goBack()">← Change Store</button>
         </div>
         
         <h3 style="text-align: left; margin-bottom: 10px;">🔍 Crowdsourced Price Lookup</h3>
@@ -495,37 +713,40 @@
             <div id="dropdown" class="dropdown"></div>
         </div>
 
-        <!-- Quick-tap sample searches -->
         <div class="quick-chips"></div>
 
-        <!-- Selected Item Price Card -->
         <div id="resultCard" class="result-card hidden">
             <div class="result-top">
                 <div>
                     <div style="font-weight: bold; font-size: 15px;" id="resItemName">Item Name</div>
                     <div class="result-price" id="resItemPrice">₱0.00</div>
                 </div>
-                <button class="add-basket-btn" id="addToBasketBtn">+ Add to Basket</button>
+                <div style="display: flex; align-items: center;">
+                    <div class="qty-control">
+                        <button type="button" class="qty-btn" onclick="changeCardQty(-1)">−</button>
+                        <input type="number" id="resItemQty" class="qty-input" value="1" min="1">
+                        <button type="button" class="qty-btn" onclick="changeCardQty(1)">+</button>
+                    </div>
+                    <button type="button" class="add-basket-btn" id="addToBasketBtn">+ Add to Basket</button>
+                </div>
             </div>
             <div class="result-meta" id="resItemMeta">Logged by a student</div>
         </div>
 
-        <!-- Running Basket List -->
         <div id="basketSection" class="basket-section hidden">
             <div class="basket-header">
                 <span>🧺 My Grocery Basket (<span id="basketCount">0</span>)</span>
-                <button class="clear-basket-btn" onclick="clearBasket()">Clear All</button>
+                <button type="button" class="clear-basket-btn" onclick="clearBasket()">Clear All</button>
             </div>
             <ul class="basket-list" id="basketList"></ul>
         </div>
 
-        <!-- Crowdsourcing Action -->
-        <button class="log-btn" onclick="toggleLogForm()">+ Found a missing price tag? Log Price</button>
+        <button type="button" class="log-btn" onclick="toggleLogForm()">+ Found a missing price tag? Log Price</button>
 
         <div id="logForm" class="log-form hidden">
             <input type="text" id="newItemName" placeholder="Item name (e.g., Century Tuna 155g)">
             <input type="number" id="newItemPrice" placeholder="Price in ₱ (e.g., 34.50)" step="0.01">
-            <button class="log-btn" style="margin-top: 4px; background: #28a745;" onclick="submitNewPrice()">Save Price to Store</button>
+            <button type="button" class="log-btn" style="margin-top: 4px; background: #16a34a;" onclick="submitNewPrice()">Save Price to Store</button>
         </div>
     </div>
 
