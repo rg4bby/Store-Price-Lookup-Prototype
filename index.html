@@ -131,6 +131,9 @@
             font-weight: bold;
             line-height: 1;
             margin-left: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
         .step-btn:hover {
             background: rgba(255, 255, 255, 0.18);
@@ -455,6 +458,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
         }
         .result-price {
             font-size: 24px;
@@ -465,6 +469,13 @@
         .result-meta {
             font-size: 12px;
             color: #666;
+            margin-top: 4px;
+        }
+        .result-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
         }
         .qty-control {
             display: inline-flex;
@@ -473,22 +484,25 @@
             border: 1px solid #cbd5e1;
             border-radius: 6px;
             overflow: hidden;
-            margin-right: 6px;
         }
         .qty-btn {
             background: #e2e8f0;
             border: none;
             color: #1e293b;
             width: 24px;
-            height: 26px;
+            height: 28px;
             font-weight: bold;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
         }
         .qty-btn:hover {
             background: #cbd5e1;
         }
         .qty-input {
-            width: 38px;
+            width: 30px;
             text-align: center;
             border: none;
             background: transparent;
@@ -496,16 +510,33 @@
             font-size: 13px;
             color: #0f172a;
             outline: none;
+            padding: 0;
+        }
+        .qty-input::-webkit-outer-spin-button,
+        .qty-input::-webkit-inner-spin-button,
+        .basket-qty-input::-webkit-outer-spin-button,
+        .basket-qty-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .qty-input[type=number],
+        .basket-qty-input[type=number] {
+            -moz-appearance: textfield;
+            appearance: textfield;
         }
         .add-basket-btn {
             background: #16a34a;
             color: #fff;
             border: none;
             border-radius: 8px;
-            padding: 9px 14px;
+            padding: 8px 12px;
             font-weight: bold;
             font-size: 13px;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
         }
         .add-basket-btn:hover {
             background: #15803d;
@@ -569,6 +600,10 @@
             height: 22px;
             font-weight: bold;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
         }
         .basket-qty-btn:hover {
             background: rgba(255, 255, 255, 0.2);
@@ -605,6 +640,10 @@
             border-radius: 8px;
             font-weight: bold;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
         .log-btn:hover {
             background: #1d4ed8;
@@ -655,8 +694,16 @@
                         <div class="budget-input-pill">
                             <span>₱</span>
                             <input type="number" id="maxBudgetInput" value="500" min="0" step="10" oninput="updateBudgetUI()">
-                            <button type="button" class="step-btn" onclick="adjustBudget(-50)">−</button>
-                            <button type="button" class="step-btn" onclick="adjustBudget(50)">+</button>
+                            <button type="button" class="step-btn" onclick="adjustBudget(-50)" aria-label="Decrease budget by 50">
+                                <svg width="10" height="10" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M2.5 6H9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                </svg>
+                            </button>
+                            <button type="button" class="step-btn" onclick="adjustBudget(50)" aria-label="Increase budget by 50">
+                                <svg width="10" height="10" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M6 2.5V9.5M2.5 6H9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                </svg>
+                            </button>
                         </div>
                     </div>
                     <span id="budgetStatusLabel">✓ Safe Zone</span>
@@ -721,13 +768,26 @@
                     <div style="font-weight: bold; font-size: 15px;" id="resItemName">Item Name</div>
                     <div class="result-price" id="resItemPrice">₱0.00</div>
                 </div>
-                <div style="display: flex; align-items: center;">
+                <div class="result-actions">
                     <div class="qty-control">
-                        <button type="button" class="qty-btn" onclick="changeCardQty(-1)">−</button>
+                        <button type="button" class="qty-btn" onclick="changeCardQty(-1)" aria-label="Decrease quantity">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M2.5 6H9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                        </button>
                         <input type="number" id="resItemQty" class="qty-input" value="1" min="1">
-                        <button type="button" class="qty-btn" onclick="changeCardQty(1)">+</button>
+                        <button type="button" class="qty-btn" onclick="changeCardQty(1)" aria-label="Increase quantity">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M6 2.5V9.5M2.5 6H9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                        </button>
                     </div>
-                    <button type="button" class="add-basket-btn" id="addToBasketBtn">+ Add to Basket</button>
+                    <button type="button" class="add-basket-btn" id="addToBasketBtn">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 2.5V9.5M2.5 6H9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                        Add to Basket
+                    </button>
                 </div>
             </div>
             <div class="result-meta" id="resItemMeta">Logged by a student</div>
@@ -741,7 +801,12 @@
             <ul class="basket-list" id="basketList"></ul>
         </div>
 
-        <button type="button" class="log-btn" onclick="toggleLogForm()">+ Found a missing price tag? Log Price</button>
+        <button type="button" class="log-btn" onclick="toggleLogForm()">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M6 2.5V9.5M2.5 6H9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            Found a missing price tag? Log Price
+        </button>
 
         <div id="logForm" class="log-form hidden">
             <input type="text" id="newItemName" placeholder="Item name (e.g., Century Tuna 155g)">
